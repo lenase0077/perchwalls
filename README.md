@@ -32,7 +32,7 @@ Settings and cached images are stored in `%APPDATA%\PerchWalls`, outside the add
 ## CLI Arguments
 
 - `--theme <system|light|dark|black>`
-- `--lang <code>` (`en` and `es` supported; defaults to `en`)
+- `--lang <code>` (13 languages: `en`, `es`, `pt-BR`, `de`, `fr`, `tr`, `ru`, `ja`, `ko`, `vi`, `hi`, `zh-Hans`, `zh-Hant`; defaults to `en`)
 - `--uninstall`
 - Unknown arguments are ignored silently per rustyfiles' add-on contract.
 

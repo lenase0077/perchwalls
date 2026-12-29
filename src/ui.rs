@@ -215,6 +215,14 @@ fn draw_text(r: &Renderer, text: &str, rect: Rect, font: &IDWriteTextFormat, col
     }
 }
 
+fn estimate_text_width(text: &str, scale: f32) -> f32 {
+    let units: f32 = text
+        .chars()
+        .map(|c| if c.is_ascii() { 7.4 } else { 11.8 })
+        .sum();
+    units * scale
+}
+
 fn fill_round(r: &Renderer, rect: Rect, radius: f32, color: Color) {
     r.set_color(color);
     unsafe {
@@ -472,7 +480,8 @@ pub fn draw(r: &Renderer, state: &mut AppState) {
 
     // Daily toggle pill
     let daily_on = state.daily == Some(state.section);
-    let daily_w = 96.0;
+    let daily_label_w = estimate_text_width(state.lang.daily(), look.text_scale()).max(36.0);
+    let daily_w = (daily_label_w + 52.0).max(96.0);
     rx -= daily_w;
     let daily_rect = Rect {
         x: rx,
@@ -501,7 +510,7 @@ pub fn draw(r: &Renderer, state: &mut AppState) {
         Rect {
             x: daily_rect.x + 10.0,
             y: daily_rect.y,
-            w: 50.0,
+            w: daily_w - 46.0,
             h: daily_rect.h,
         },
         &fonts.small,
@@ -534,7 +543,7 @@ pub fn draw(r: &Renderer, state: &mut AppState) {
 
     // Refresh button
     rx -= 8.0;
-    let ref_w = 88.0;
+    let ref_w = (estimate_text_width(state.lang.refresh(), look.text_scale()) + 26.0).max(84.0);
     rx -= ref_w;
     let ref_rect = Rect {
         x: rx,
@@ -561,7 +570,7 @@ pub fn draw(r: &Renderer, state: &mut AppState) {
 
     // Folder button
     rx -= 8.0;
-    let fol_w = 78.0;
+    let fol_w = (estimate_text_width(state.lang.open_folder(), look.text_scale()) + 24.0).max(74.0);
     rx -= fol_w;
     let fol_rect = Rect {
         x: rx,
@@ -595,7 +604,7 @@ pub fn draw(r: &Renderer, state: &mut AppState) {
     let chip_gap = 6.0;
     for sec in SECTIONS {
         let label = state.lang.section(sec);
-        let cw = (label.chars().count() as f32 * 7.6 * look.text_scale() + 24.0).max(58.0);
+        let cw = (estimate_text_width(label, look.text_scale()) + 24.0).max(58.0);
         if cx + cw > w - pad {
             break;
         }
@@ -748,14 +757,15 @@ pub fn draw(r: &Renderer, state: &mut AppState) {
         if is_current || is_applying {
             stroke_round(r, rect.inset(1.0), 10.0, p.accent, 2.5);
             // Active pill badge in top-right corner
+            let btext = if is_applying { "…" } else { state.lang.current() };
+            let badge_w = (estimate_text_width(btext, look.text_scale()) + 18.0).max(46.0);
             let badge = Rect {
-                x: rect.x + rect.w - 58.0,
+                x: rect.x + rect.w - badge_w - 8.0,
                 y: rect.y + 8.0,
-                w: 50.0,
+                w: badge_w,
                 h: 20.0,
             };
             fill_round(r, badge, 10.0, p.accent);
-            let btext = if is_applying { "…" } else { state.lang.current() };
             draw_text(r, btext, badge, &fonts.chip, p.accent_text, true);
         } else if is_hover {
             stroke_round(r, rect.inset(1.0), 10.0, p.accent.with_alpha(0.75), 1.8);
@@ -793,10 +803,11 @@ pub fn draw(r: &Renderer, state: &mut AppState) {
             p.danger,
             true,
         );
+        let retry_w = (estimate_text_width(state.lang.retry(), look.text_scale()) + 24.0).max(82.0);
         let retry_rect = Rect {
-            x: banner.x + banner.w - 92.0,
+            x: banner.x + banner.w - retry_w - 10.0,
             y: banner.y + 6.0,
-            w: 82.0,
+            w: retry_w,
             h: 26.0,
         };
         fill_round(
