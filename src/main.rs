@@ -58,7 +58,7 @@ use windows::core::{BOOL, HSTRING, PCWSTR, w};
 const WM_MOUSELEAVE: u32 = 0x02A3;
 
 use cli::Args;
-use i18n::Lang;
+use i18n::{Lang, Status};
 use look::{Look, Material};
 use render::Renderer;
 use ui::{AppState, Hit};
@@ -253,7 +253,7 @@ fn handle_click(ctx: &mut Context, hit: Hit) {
         Hit::Card(pick) => {
             ctx.state.applying = Some(pick.clone());
             ctx.state.error = None;
-            ctx.state.status = Some(ctx.state.lang.applying().to_string());
+            ctx.state.status = Some(Status::Applying);
             let tx = ctx.tx.clone();
             let hwnd_raw = ctx.hwnd.0 as isize;
             let size = ctx.state.screen_size;
@@ -288,7 +288,7 @@ fn drain_news(ctx: &mut Context) {
             News::Looked(sec, res) => {
                 if sec == ctx.state.section {
                     ctx.state.loading = false;
-                    ctx.state.error = res.err().map(|k| ctx.state.lang.translate_error(&k));
+                    ctx.state.error = res.err();
                 }
             }
             News::Changed(pick, res) => {
@@ -300,26 +300,26 @@ fn drain_news(ctx: &mut Context) {
                         ctx.state.current = pick.clone();
                         ctx.state.error = None;
                         ctx.state.status = Some(if pick == Pick::Yours {
-                            ctx.state.lang.restored().to_string()
+                            Status::Restored
                         } else {
-                            ctx.state.lang.applied().to_string()
+                            Status::Applied
                         });
                         needs_clear_timer = true;
                     }
                     Err(k) => {
-                        ctx.state.error = Some(ctx.state.lang.translate_error(&k));
+                        ctx.state.error = Some(k);
                         ctx.state.status = None;
                     }
                 }
             }
             News::Daily(res) => match res {
                 Ok(true) => {
-                    ctx.state.status = Some(ctx.state.lang.applied().to_string());
+                    ctx.state.status = Some(Status::Applied);
                     needs_clear_timer = true;
                 }
                 Ok(false) => {}
                 Err(k) => {
-                    ctx.state.error = Some(ctx.state.lang.translate_error(&k));
+                    ctx.state.error = Some(k);
                 }
             },
             News::Palette(rgb) => {

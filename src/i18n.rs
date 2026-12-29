@@ -20,6 +20,23 @@ pub enum Lang {
     ZhHant,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Status {
+    Applying,
+    Applied,
+    Restored,
+}
+
+impl Status {
+    pub fn label(self, lang: Lang) -> &'static str {
+        match self {
+            Self::Applying => lang.applying(),
+            Self::Applied => lang.applied(),
+            Self::Restored => lang.restored(),
+        }
+    }
+}
+
 impl Lang {
     /// Parses a BCP-47 language tag (e.g. `es-419`, `zh-Hant`, `zh-TW`, `pt-BR`, `tr`).
     /// Falls back to English for unknown codes.
@@ -517,6 +534,21 @@ impl Lang {
         "Unsplash / Picsum"
     }
 
+    /// Localize generic material names; preserve product names and other locales.
+    pub fn material_acrylic(self) -> &'static str {
+        match self {
+            Lang::Ko => "아크릴",
+            _ => "Acrylic",
+        }
+    }
+
+    pub fn material_solid(self) -> &'static str {
+        match self {
+            Lang::Ko => "단색",
+            _ => "Solid",
+        }
+    }
+
     pub fn translate_error(self, key: &str) -> String {
         match key {
             "offline" => self.err_offline().to_string(),
@@ -551,6 +583,24 @@ mod tests {
         assert_eq!(Lang::from_code("zh-Hant"), Lang::ZhHant);
         assert_eq!(Lang::from_code("zh-TW"), Lang::ZhHant);
         assert_eq!(Lang::from_code("xx-unknown"), Lang::En);
+    }
+
+    #[test]
+    fn korean_material_labels_and_error_keys_follow_current_language() {
+        let ko = Lang::from_code("ko_KR");
+        assert_eq!(ko.material_acrylic(), "아크릴");
+        assert_eq!(ko.material_solid(), "단색");
+        assert_eq!(Lang::En.material_acrylic(), "Acrylic");
+        assert_eq!(Lang::En.material_solid(), "Solid");
+        for key in ["offline", "not_set", "not_kept", "no_yours", "save"] {
+            assert_ne!(ko.translate_error(key), Lang::En.translate_error(key));
+            assert!(ko.translate_error(key).chars().any(|c| ('가'..='힣').contains(&c)));
+        }
+        assert_eq!(ko.translate_error("raw error"), "raw error");
+        for status in [Status::Applying, Status::Applied, Status::Restored] {
+            assert_ne!(status.label(ko), status.label(Lang::En));
+            assert!(status.label(ko).chars().any(|c| ('가'..='힣').contains(&c)));
+        }
     }
 
     #[test]

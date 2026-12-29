@@ -17,7 +17,7 @@ use windows::Win32::Graphics::DirectWrite::{
 };
 use windows::core::HSTRING;
 
-use crate::i18n::Lang;
+use crate::i18n::{Lang, Status};
 use crate::look::{Color, Look, Material};
 use crate::render::Renderer;
 use crate::wallpaper::colours::Rgb;
@@ -94,8 +94,9 @@ pub struct AppState {
     pub current: Pick,
     pub applying: Option<Pick>,
     pub loading: bool,
+    /// Untranslated error key, resolved against the current language during drawing.
     pub error: Option<String>,
-    pub status: Option<String>,
+    pub status: Option<Status>,
     pub palette_accent: Option<Rgb>,
     pub screen_size: (u32, u32),
     pub scroll: f32,
@@ -792,7 +793,7 @@ pub fn draw(r: &Renderer, state: &mut AppState) {
         stroke_round(r, banner, 9.0, p.danger.with_alpha(0.7), 1.0);
         draw_text(
             r,
-            err,
+            &state.lang.translate_error(err),
             Rect {
                 x: banner.x + 12.0,
                 y: banner.y,
@@ -853,7 +854,7 @@ pub fn draw(r: &Renderer, state: &mut AppState) {
     draw_line(r, 0.0, footer_y, w, footer_y, p.divider, 1.0);
 
     let left_status = if let Some(s) = &state.status {
-        s.clone()
+        s.label(state.lang).to_string()
     } else if let Hit::Card(pick) = &state.hover {
         match cards.iter().find(|(k, _, _)| k == pick) {
             Some((_, title, Some(src))) => {
@@ -901,8 +902,8 @@ pub fn draw(r: &Renderer, state: &mut AppState) {
             match look.material {
                 Material::Mica => "Mica",
                 Material::MicaAlt => "Mica Alt",
-                Material::Acrylic => "Acrylic",
-                Material::Solid | Material::Glass => "Solid",
+                Material::Acrylic => state.lang.material_acrylic(),
+                Material::Solid | Material::Glass => state.lang.material_solid(),
             }
         }
     );
