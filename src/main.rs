@@ -14,6 +14,7 @@ mod look;
 mod monitors;
 mod net;
 mod render;
+mod schedule;
 mod ui;
 mod wallpaper;
 
@@ -30,7 +31,7 @@ use windows::Win32::Graphics::Dwm::{
     DWMWCP_ROUND, DwmExtendFrameIntoClientArea, DwmSetWindowAttribute,
 };
 use windows::Win32::Graphics::Gdi::{ScreenToClient, ValidateRect};
-use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, CoInitializeEx};
+use windows::Win32::System::Com::{COINIT_APARTMENTTHREADED, COINIT_MULTITHREADED, CoInitializeEx};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Controls::MARGINS;
 use windows::Win32::UI::HiDpi::{
@@ -217,9 +218,11 @@ fn handle_click(ctx: &mut Context, hit: Hit) {
             if ctx.state.daily == Some(ctx.state.section) {
                 ctx.state.daily = None;
                 ctx.cfg.daily = None;
+                let _ = schedule::disable();
             } else {
                 ctx.state.daily = Some(ctx.state.section);
                 ctx.cfg.daily = Some(ctx.state.section);
+                let _ = schedule::enable();
                 let tx = ctx.tx.clone();
                 let hwnd_raw = ctx.hwnd.0 as isize;
                 let size = ctx.state.screen_size;
@@ -637,12 +640,25 @@ unsafe extern "system" fn wnd_proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM)
 fn main() {
     let args = Args::parse(std::env::args().skip(1));
     if args.uninstall {
-        // PerchWalls never writes registry Run keys, scheduled tasks, or shell hooks.
-        // Returning 0 cleanly lets rustyfiles finish removing the add-on folder.
+        log::init();
+        let _ = schedule::disable();
         return;
     }
 
     log::init();
+
+    if args.daily {
+        // Silent headless run triggered by the opt-in scheduled task: no window created.
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+        }
+        let cfg = config::load();
+        if let Some(section) = cfg.daily {
+            let size = wallpaper::screen_size();
+            let _ = wallpaper::daily_sync(section, size);
+        }
+        return;
+    }
 
     unsafe {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);

@@ -16,9 +16,9 @@
 - **9 curated sections:** Calm, Anime, Ghibli, Nature, Space, City, Minimal, Today (Bing), and Photos (Unsplash via Picsum).
 - **Privacy-first networking:** Only contacts `bing.com`, `wallhaven.cc` (SFW filter), and `picsum.photos` when browsing or refreshing. No cookies, no web cache, no accounts, no telemetry.
 - **One-click backup ("Your wallpaper"):** Automatically copies your existing desktop wallpaper before changing it so you can restore it anytime.
-- **Daily mode:** Toggle **Daily** on any section to apply the day's first wallpaper automatically.
+- **Daily mode (opt-in background task):** Toggle **Daily** on any section to apply the day's first wallpaper automatically and register a limited-privilege (`PerchWallsDaily`) Windows Scheduled Task that runs `perchwalls.exe --daily` silently once a day with no window or console. Toggling it off or running `--uninstall` removes the task cleanly.
 - **Follows rustyfiles' look:** Reads and watches `look.json` (theme, colors, accent, font, text size, language, and window material) live. Supports **HyperGlass** (`rf-glass`) with automatic fallback to Mica, Mica Alt, Acrylic, or Solid.
-- **Clean uninstall:** Accepts `--uninstall` and exits `0`. Writes no Run keys, scheduled tasks, or shell hooks.
+- **Clean uninstall:** Accepts `--uninstall`, removes the `PerchWallsDaily` scheduled task if enabled, and exits `0`. Writes no Run keys or shell hooks.
 
 ## Attribution
 
@@ -33,6 +33,7 @@ Settings and cached images are stored in `%APPDATA%\PerchWalls`, outside the add
 
 - `--theme <system|light|dark|black>`
 - `--lang <code>` (13 languages: `en`, `es`, `pt-BR`, `de`, `fr`, `tr`, `ru`, `ja`, `ko`, `vi`, `hi`, `zh-Hans`, `zh-Hant`; defaults to `en`)
+- `--daily` (silent headless daily check used by the opt-in scheduled task)
 - `--uninstall`
 - Unknown arguments are ignored silently per rustyfiles' add-on contract.
 

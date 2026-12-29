@@ -6,6 +6,7 @@ pub struct Args {
     pub theme: Option<String>,
     pub lang: Option<String>,
     pub uninstall: bool,
+    pub daily: bool,
 }
 
 impl Args {
@@ -15,6 +16,7 @@ impl Args {
         while let Some(arg) = it.next() {
             match arg.as_str() {
                 "--uninstall" => out.uninstall = true,
+                "--daily" => out.daily = true,
                 "--theme" => {
                     if let Some(v) = it.next() {
                         out.theme = Some(v);
@@ -60,5 +62,11 @@ mod tests {
     fn parses_uninstall_flag() {
         let args = Args::parse(vec!["--uninstall".into()]);
         assert!(args.uninstall);
+    }
+
+    #[test]
+    fn parses_daily_flag() {
+        let args = Args::parse(vec!["--daily".into()]);
+        assert!(args.daily);
     }
 }

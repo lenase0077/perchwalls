@@ -542,6 +542,11 @@ pub fn daily(
     });
 }
 
+pub fn daily_sync(section: Section, size: (u32, u32)) -> Result<bool, String> {
+    let _one = JOB.lock().unwrap_or_else(|e| e.into_inner());
+    put_up_todays(section, size).inspect_err(|e| log::debug(e))
+}
+
 fn put_up_todays(section: Section, size: (u32, u32)) -> Result<bool, String> {
     let net = Net::new().map_err(|_| "offline")?;
     let listed = todays(&net, section, size, false)?;
