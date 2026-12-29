@@ -1,0 +1,55 @@
+[package]
+name = "perchwalls"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Daily wallpaper picker for rustyfiles, adapted from PixelPerch's Wallpapers module"
+
+[dependencies]
+crossbeam-channel = "0.5"
+log = "0.4"
+rf-glass = { git = "https://github.com/gelenmedya/rustyfiles", rev = "f19b4e590112bad957976cd6a4b5e8420e8525ac" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+windows = { version = "0.62", features = [
+    "Foundation",
+    "Foundation_Collections",
+    "Foundation_Numerics",
+    "Storage_Streams",
+    "UI_ViewManagement",
+    "Web_Http",
+    "Web_Http_Filters",
+    "Web_Http_Headers",
+    "Win32_Foundation",
+    "Win32_Graphics_Direct2D",
+    "Win32_Graphics_Direct2D_Common",
+    "Win32_Graphics_Direct3D",
+    "Win32_Graphics_Direct3D11",
+    "Win32_Graphics_DirectComposition",
+    "Win32_Graphics_DirectWrite",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Dxgi",
+    "Win32_Graphics_Dxgi_Common",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Imaging",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows-core = "0.62"
+windows-numerics = "0.3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
